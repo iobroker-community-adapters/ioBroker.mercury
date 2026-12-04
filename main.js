@@ -6,6 +6,7 @@ const m = require('./lib/mercury.js');
 const path = require('node:path');
 const SerialPort = require('serialport');
 const InterByteTimeout = require('@serialport/parser-inter-byte-timeout');
+const { registerUsedResource } = require('./lib/usedResources');
 let mercury, serial;
 let adapter, _callback, devices = [], dataFile = 'devices.json', pollAllowed = false, isOnline = false, iter = 0, firstStart = true,
     fastPollingTime, slowPollingTime, timeout = null, reconnectTimeOut = null, CRCTimeOut = null, timeoutPoll = null, isPoll = false, queueCmd = null, endTime, startTime;
@@ -421,6 +422,10 @@ function connectSerial(){
     try {
         serial.on('open', () => {
             adapter.log.info('Connected to port ' + adapter.config.usbport);
+            registerUsedResource(adapter, 'serialPort', {
+                port: adapter.config.usbport,
+                baudRate: parseInt(adapter.config.baud, 10),
+            }).catch(() => {});
             adapter.setState('info.connection', true, true);
             pollAllowed = true;
             isOnline = true;
